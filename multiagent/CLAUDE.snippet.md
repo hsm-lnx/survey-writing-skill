@@ -16,3 +16,5 @@
 触发词：「**按多智能体模式开始工作**」或「**按多智能体模式协作**」。其他任务不触发本模式，不加载法官规程。
 
 五份文件在 `docs/task_cards/`，分工：装看 `mas_agent_prompts.md`、跑看 `多智能体写作体系.md`、查法看 `mas_rulecards.md`、结账看 `mas_pending.md`、验收看 `mas_selftest.md`。
+
+投稿前终检或结构大改后，可按需启用投稿合规席 `submission-compliance`（不入五席，只查文外包）；对账席·六与合规席的唯一事实源是 `docs/journal_spec.md`（由 `docs/task_cards/journal_spec_template.md` 复制填写）。

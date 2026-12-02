@@ -12,7 +12,7 @@
 | 演示图 | `docs/demo-flow.svg` | 「一句话需求 → 章节提纲 → 引用核对报告」三步示意 |
 | MIT 许可证 | `LICENSE` | 消除筛选阶段的硬缺口 |
 | 更新日志 | `CHANGELOG.md` | Release 的素材来源 |
-| v1.2.0 Release 文案 | `docs/RELEASE-v1.2.0.md` | 可直接粘贴到 Release 编辑框 |
+| v1.3.0 Release 文案 | `docs/RELEASE-v1.3.0.md` | 可直接粘贴到 Release 编辑框 |
 | 完整实录 | `docs/CASE-STUDY.md` | 可发布到知乎/公众号/掘金的长文（发布前替换 📷 截图） |
 | 落地页 | `docs/index.html` | GitHub Pages 首页，用于填 Website 一栏 |
 
@@ -45,13 +45,13 @@ writing-assistant  zotero  citation  python  multi-agent  academic-research  chi
 
 ---
 
-## 三、待办 2：发布 v1.2.0 Release
+## 三、待办 2：发布 v1.3.0 Release
 
 1. 打开 `https://github.com/hsm-lnx/survey-writing-skill/releases/new`。
-2. Tag 填 `v1.2.0`，Target 选 `main`。
-3. 标题和正文直接从 [`docs/RELEASE-v1.2.0.md`](RELEASE-v1.2.0.md) 复制。
+2. Tag 填 `v1.3.0`，Target 选 `main`。
+3. 标题和正文直接从 [`docs/RELEASE-v1.3.0.md`](RELEASE-v1.3.0.md) 复制。
 4. 勾选 **Set as a latest release**，发布。
-5. 回头在 `CHANGELOG.md` 里给每个版本号补上 `releases/tag/vX.Y.Z` 链接（旧版本 tag 若未建，先只补 v1.2.0）。
+5. 回头在 `CHANGELOG.md` 里给每个版本号补上 `releases/tag/vX.Y.Z` 链接（旧版本 tag 若未建，先只补已建 tag 的版本）。
 
 > 这一步是首页 `Releases` 卡片能否持续露出的前提——每次更新都真的发一次 Release，比改 README 里的版本日志更有效。
 

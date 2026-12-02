@@ -153,12 +153,14 @@ if [ "$MULTI_AGENT" = "1" ]; then
             for c in 多智能体写作体系.md mas_agent_prompts.md mas_rulecards.md mas_pending.md mas_selftest.md; do
                 install_mas_file "$MAS_SRC/task_cards/$c" "$MAS_ROOT/docs/task_cards/$c"
             done
+            # 期刊规范卡模板：装到 docs/journal_spec.md，作为对账席·六与合规席的唯一事实源
+            install_mas_file "$MAS_SRC/task_cards/journal_spec_template.md" "$MAS_ROOT/docs/journal_spec.md"
             install_mas_file "$MAS_SRC/scripts/mas_gate.py" "$MAS_ROOT/scripts/mas_gate.py"
             install_mas_file "$MAS_SRC/CLAUDE.snippet.md" "$MAS_ROOT/CLAUDE.multiagent.snippet.md"
             echo "  下一步："
             echo "    1) 把 CLAUDE.multiagent.snippet.md 并入项目 CLAUDE.md（只追加）"
-            echo "    2) 按 multiagent/README.md §3 在 Trae 建四个自定义智能体"
-            echo "    3) 按 docs/task_cards/mas_selftest.md 验收"
+            echo "    2) 按 multiagent/README.md §3 在 Trae 建四个常设席（投稿前可按需加合规席）"
+            echo "    3) 填 docs/journal_spec.md，再按 docs/task_cards/mas_selftest.md 验收"
         fi
     fi
     echo

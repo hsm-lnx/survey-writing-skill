@@ -264,6 +264,10 @@ if ($MultiAgent) {
                             (Join-Path $masRoot "docs\task_cards\$c")
         }
 
+        # 期刊规范卡模板：装到 docs/journal_spec.md，作为对账席·六与合规席的唯一事实源
+        Install-MasFile (Join-Path $masSrc "task_cards\journal_spec_template.md") `
+                        (Join-Path $masRoot "docs\journal_spec.md")
+
         Install-MasFile (Join-Path $masSrc "scripts\mas_gate.py") `
                         (Join-Path $masRoot "scripts\mas_gate.py")
 
@@ -272,8 +276,8 @@ if ($MultiAgent) {
 
         Write-Host "  下一步："
         Write-Host "    1) 把 CLAUDE.multiagent.snippet.md 并入项目 CLAUDE.md（只追加）"
-        Write-Host "    2) 按 multiagent\README.md §3 在 Trae 建四个自定义智能体"
-        Write-Host "    3) 按 docs\task_cards\mas_selftest.md 验收"
+        Write-Host "    2) 按 multiagent\README.md §3 在 Trae 建四个常设席（投稿前可按需加合规席）"
+        Write-Host "    3) 填 docs\journal_spec.md，再按 docs\task_cards\mas_selftest.md 验收"
         $masInstalled = $true
         }
     }
