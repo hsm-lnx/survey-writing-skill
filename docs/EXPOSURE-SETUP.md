@@ -1,6 +1,6 @@
 # GitHub 曝光设置清单
 
-这份清单把「本地能做的」和「必须在 GitHub 网页上点的」分开。本地部分已完成，剩下的是你在浏览器里按几下的事。
+这份清单把「本地能做的」和「GitHub 仓库侧的设置」分开。**2026-12-02 核对：第二至五节均已完成**——Description／Website／Topics 已设置，v1.3.0 Release 已发布，Discussions 已开启，Pages 已上线。以下保留操作记录，便于下次版本更新时复用。
 
 ## 一、本地已完成
 
@@ -18,64 +18,50 @@
 
 ---
 
-## 二、待办 1：仓库详情页信息（约 2 分钟）
+## 二、已完成 1：仓库详情页信息（2026-12-02 核对）
 
-进入 `Settings → General`，填：
+已设置（`Settings → General`）：
 
-**Description**（97 字符）：
+- **Description**：中英双语，中文说明定位与能力，英文覆盖 international 搜索。
+- **Website**：`https://hsm-lnx.github.io/survey-writing-skill/`
+- **Topics**（9 个）：`academic-research-tools`、`academic-writing`、`chinese`、`claude-code`、`claude-skill`、`literature-review`、`multi-agent-systems`、`writing-assistant`、`zotero`
+- **Include in home page**：`Releases` 已勾选；`Packages` 已取消（仓库没有 Package）。
 
-```
-中文综述写作 Claude Code Skill：收敛选题、核验文献库、搭章节骨架、逐段写作与逐条引用核对；支持查全复核、每日文献 Alert、Zotero 与可选多智能体协作，交付可追溯的稿件。
-```
-
-**Website**（建好 Pages 后填）：
-
-```
-https://hsm-lnx.github.io/survey-writing-skill/
-```
-
-**Topics**（按优先级，最多 20 个）：
-
-```
-claude-code  claude-skill  academic-writing  literature-review  research
-writing-assistant  zotero  citation  python  multi-agent  academic-research  chinese
-```
-
-**Include in home page**：勾选 `Releases`；`Packages` 取消（仓库没发布过 Package，勾了也不会显示）；`Deployments` 随意。
+下次更新时可按需补充 `research`、`citation`、`python` 等 Topic（上限 20 个）。
 
 ---
 
-## 三、待办 2：发布 v1.3.0 Release
+## 三、已完成 2：发布 v1.3.0 Release（2026-12-02）
 
-1. 打开 `https://github.com/hsm-lnx/survey-writing-skill/releases/new`。
-2. Tag 填 `v1.3.0`，Target 选 `main`。
-3. 标题和正文直接从 [`docs/RELEASE-v1.3.0.md`](RELEASE-v1.3.0.md) 复制。
-4. 勾选 **Set as a latest release**，发布。
-5. 回头在 `CHANGELOG.md` 里给每个版本号补上 `releases/tag/vX.Y.Z` 链接（旧版本 tag 若未建，先只补已建 tag 的版本）。
+已发布：<https://github.com/hsm-lnx/survey-writing-skill/releases/tag/v1.3.0>（Latest，tag `v1.3.0`，Target `main`）。
+
+操作记录（下次复用）：
+
+1. 打 tag 并推送：`git tag -a v1.3.0 -m "..."` → `git push origin v1.3.0`。
+2. 标题和正文取自 [`docs/RELEASE-v1.3.0.md`](RELEASE-v1.3.0.md)。
+3. 勾选 **Set as a latest release**。
+4. 在 `CHANGELOG.md` 里补 `releases/tag/vX.Y.Z` 链接。
 
 > 这一步是首页 `Releases` 卡片能否持续露出的前提——每次更新都真的发一次 Release，比改 README 里的版本日志更有效。
 
 ---
 
-## 四、待办 3：开启 Discussions
+## 四、已完成 3：开启 Discussions（2026-12-02 核对）
 
-`Settings → Features → Discussions → Set up discussions`，建议建四个类别：
+已开启（`Settings → Features → Discussions`）。默认类别含 **Announcements / General / Ideas / Polls / Q&A / Show and tell**，对应：
 
 - **Announcements** — 版本发布、改动通知（仅维护者可发）
 - **Q&A** — 安装、密钥、用法问题，标记为已回答
 - **Ideas** — 新条文、新闸门、新通道提议
 - **Show and tell** — 展示大家用它写出来的综述（最有传播力）
 
-开完后把 `README.md §10 FAQ` 里的高频问题搬成 Q&A 帖，置顶一条「从这里开始：安装 → 体检 → 第一次用」，链接回 README §2 / §3 / §5。
+待维护者把 `README.md §10 FAQ` 里的高频问题搬成 Q&A 帖，置顶一条「从这里开始：安装 → 体检 → 第一次用」，链接回 README §2 / §3 / §5。
 
 ---
 
-## 五、待办 4：开启 GitHub Pages
+## 五、已完成 4：开启 GitHub Pages（2026-12-02 核对）
 
-1. `Settings → Pages`。
-2. Source 选 `Deploy from a branch`，Branch 选 `main`，目录选 `/docs`。
-3. 保存后访问 `https://hsm-lnx.github.io/survey-writing-skill/` 确认能打开。
-4. 把该地址填进待办 1 的 Website 栏。
+已上线：<https://hsm-lnx.github.io/survey-writing-skill/>（访问返回 200）。Source 为 `Deploy from a branch` → `main` → `/docs`。
 
 `docs/index.html` 是纯静态单页，无构建步骤；演示图引用同目录的 `demo-flow.svg`。以后改落地页直接改这个文件即可。
 
