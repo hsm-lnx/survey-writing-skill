@@ -19,29 +19,31 @@
 
 ---
 
-## 二、已完成 1：仓库详情页信息（2026-12-02 核对）
+## 二、已完成 1：仓库详情页信息（2026-12-10 核对）
 
 已设置（`Settings → General`）：
 
-- **Description**：中英双语，中文说明定位与能力，英文覆盖 international 搜索。
+- **Description**：中英双语，中文说明定位与能力，英文覆盖 international 搜索；2026-12-10 补入「多智能体协作与体系自进化」。
 - **Website**：`https://hsm-lnx.github.io/survey-writing-skill/`
-- **Topics**（9 个）：`academic-research-tools`、`academic-writing`、`chinese`、`claude-code`、`claude-skill`、`literature-review`、`multi-agent-systems`、`writing-assistant`、`zotero`
+- **Topics**（12 个）：`academic-research-tools`、`academic-writing`、`chinese`、`claude-code`、`claude-skill`、`literature-review`、`multi-agent-systems`、`writing-assistant`、`zotero`、`self-evolution`、`quality-assurance`、`prompt-engineering`
 - **Include in home page**：`Releases` 已勾选；`Packages` 已取消（仓库没有 Package）。
 
 下次更新时可按需补充 `research`、`citation`、`python` 等 Topic（上限 20 个）。
 
 ---
 
-## 三、已完成 2：发布 v1.3.0 Release（2026-12-02）
+## 三、已完成 2：发布 v1.4.0 Release（2026-12-10）
 
-已发布：<https://github.com/hsm-lnx/survey-writing-skill/releases/tag/v1.3.0>（Latest，tag `v1.3.0`，Target `main`）。
+已发布：<https://github.com/hsm-lnx/survey-writing-skill/releases/tag/v1.4.0>（Latest，tag `v1.4.0`，Target `main`）。
 
 操作记录（下次复用）：
 
-1. 打 tag 并推送：`git tag -a v1.3.0 -m "..."` → `git push origin v1.3.0`。
-2. 标题和正文取自 [`docs/RELEASE-v1.3.0.md`](RELEASE-v1.3.0.md)。
+1. 打 tag 并推送：`git tag -a v1.4.0 -m "..."` → `git push origin v1.4.0`。
+2. 标题和正文取自 [`docs/RELEASE-v1.4.0.md`](RELEASE-v1.4.0.md)。
 3. 勾选 **Set as a latest release**。
 4. 在 `CHANGELOG.md` 里补 `releases/tag/vX.Y.Z` 链接。
+
+历史版本 v1.3.0（2026-12-02）：<https://github.com/hsm-lnx/survey-writing-skill/releases/tag/v1.3.0>（操作同上，文案见 [`docs/RELEASE-v1.3.0.md`](RELEASE-v1.3.0.md)）。
 
 > 这一步是首页 `Releases` 卡片能否持续露出的前提——每次更新都真的发一次 Release，比改 README 里的版本日志更有效。
 
