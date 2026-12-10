@@ -1,19 +1,30 @@
 # -*- coding: utf-8 -*-
-"""体系侧自进化：结构化事件流与候选清单（只增不改，不替代 §15）。
+"""体系侧自进化：结构化事件流、候选清单与决策后执行（不替代 §15）。
 
 定位
 ----
 `survey-ops` §15 已有「体系条文的演进」四分类，缺的是给它供料的结构化事件。
-本脚本只做五件事：
+本脚本做七件事：
   add     记一条事件（返工、驳回、判断失误、手工观察）
   ingest  从 reports/_raw/sys_batch_*/batch.json 抓 guard／攻击面失败（可选）
   report  按规则聚合，达阈值出候选清单到 reports/evolve_candidates_<日期>.md
   check   校验事件文件（JSON、必填、去重、时间）
+  resolve 把事件标成 absorbed／wontfix（处理完的出口）
+  apply   执行已决定的补丁：备份 → 唯一匹配改文件 → 回归 → 记账；不 attack、不 seal
   round   = ingest --all + report，供定时任务一条命令调用
+
+用法示例
+--------
+  python scripts/evolve.py round
+  python scripts/evolve.py apply --rule guard:cite --patch reports/patch.json --dry-run
+  python scripts/evolve.py resolve --id <16位id> --as absorbed --note "已修"
 
 边界
 ----
-- 只写 docs/evolve/events.jsonl 与 reports/ 下的报告；不碰正文、台账、条文。
+- 只写 docs/evolve/events.jsonl、reports/ 下的报告与 apply 批次；不碰正文、台账、条文。
+- apply 只改 .claude/skills/、scripts/、docs/task_cards/ 下的文件；正文、state、
+  progress、claims、concepts、冻结账一律拒收。失败自动从批次备份回滚。
+- apply 不跑破坏席、不 seal；这两步留给人和独立回执。
 - 候选清单不是判据，落条仍走 §15 的四分类与整体回顾。
 - 事件只记「发生过什么」，不判断对错；accepted 只表示封存时用户接受了该 FAIL，
   不等于已修复。
@@ -32,15 +43,7 @@
 
 依赖
 ----
-只依赖 Python 标准库（3.8+）。锁与原子写在本文件内实现，安装时单文件即可。
-
-用法
-----
-    python scripts/evolve.py add --kind rework --rule E12 --summary "..." --evidence reports/...
-    python scripts/evolve.py ingest --all
-    python scripts/evolve.py report --min 2
-    python scripts/evolve.py check
-    python scripts/evolve.py round
+只依赖 Python 标准库（3.8+）。锁、原子写、批次备份在本文件内实现，安装时单文件即可。
 """
 import argparse
 import contextlib
@@ -48,6 +51,8 @@ import hashlib
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import time
 from datetime import datetime
@@ -82,6 +87,21 @@ GUARD_RULES = (
     ('U+FFFD', 'guard:encoding'),
     ('pandoc', 'guard:toolchain'),
 )
+
+# apply 只能改体系件；正文、state、三本账、冻结账一律不碰
+PATCH_ROOTS = ('.claude/skills/', 'scripts/', 'docs/task_cards/')
+PATCH_FORBIDDEN = (
+    'docs/正文', 'docs/state.json', 'docs/progress.md', 'docs/progress.head.json',
+    'docs/freeze_register.md', 'docs/claims.md', 'docs/concepts.md', 'bib/',
+)
+
+
+def patch_roots():
+    """默认按安装后的项目布局；WB_EVOLVE_ROOTS 可覆盖（测试或自定义布局）。"""
+    raw = os.environ.get('WB_EVOLVE_ROOTS', '')
+    if raw.strip():
+        return tuple(x.strip().replace('\\', '/') for x in raw.split(',') if x.strip())
+    return PATCH_ROOTS
 
 
 # ---------- 安全写盘（等价于源项目的 _safeio，保持单文件可安装） ----------
@@ -336,8 +356,8 @@ def render_report(min_n):
     lines = []
     lines.append('# 自进化候选清单（%s）' % datetime.now().strftime('%Y-%m-%d'))
     lines.append('')
-    lines.append('> 由 `scripts/evolve.py report` 生成。只产候选，不改条文；落条仍走 '
-                 '`survey-ops` §15 的四分类与整体回顾。')
+    lines.append('> 由 `scripts/evolve.py report` 生成。只产候选，不替人判断；落条仍走 '
+                 '`survey-ops` §15 的四分类与整体回顾，决定后再用 `resolve`／`apply`。')
     lines.append('')
     lines.append('- 事件总数 %d（待处置 %d：open %d／accepted %d；已归档 %d）'
                  % (len(evs), len(active), n_open, n_acc, len(archived)))
@@ -474,6 +494,264 @@ def cmd_check(a):
     return 0
 
 
+# ---------- 决策后执行：resolve / apply ----------
+def read_text(p):
+    with open(p, encoding='utf-8', newline='') as f:
+        return f.read()
+
+
+def rewrite_events(evs):
+    ensure_log()
+    text = ''.join(json.dumps(e, ensure_ascii=False) + '\n' for e in evs)
+    with locked(str(LOCK)):
+        atomic_write(str(LOG), text)
+
+
+def cmd_resolve(a):
+    evs = read_events(strict=True)
+    idx = {e.get('id'): e for e in evs}
+    miss = [i for i in a.ids if i not in idx]
+    if miss:
+        sys.exit('找不到事件：%s' % ','.join(miss))
+    for i in a.ids:
+        e = idx[i]
+        e['status'] = a.as_status
+        e['resolved_at'] = now_iso()
+        e['resolution'] = (a.note or '')[:200]
+    rewrite_events(evs)
+    print('已把 %d 条事件标记为 %s' % (len(a.ids), a.as_status))
+    return 0
+
+
+def load_patch(path):
+    p = Path(path)
+    if not p.is_absolute():
+        p = ROOT / p
+    if not p.is_file():
+        sys.exit('补丁不存在：%s' % p)
+    try:
+        data = json.loads(read_text(p))
+    except ValueError as e:
+        sys.exit('补丁不是合法 JSON：%s' % e)
+    changes = data.get('changes') if isinstance(data, dict) else None
+    if not isinstance(changes, list) or not changes:
+        sys.exit('补丁须含非空 changes 数组')
+    if len(changes) > 20:
+        sys.exit('一次最多 20 处改动')
+    return data
+
+
+def validate_changes(data):
+    roots = patch_roots()
+    out = []
+    for i, ch in enumerate(data['changes'], 1):
+        if not isinstance(ch, dict):
+            sys.exit('第 %d 处不是对象' % i)
+        relp = str(ch.get('file', '')).replace('\\', '/').strip()
+        old, new = ch.get('old'), ch.get('new')
+        if not relp or old is None or new is None:
+            sys.exit('第 %d 处缺 file／old／new' % i)
+        if os.path.isabs(relp) or '..' in Path(relp).parts:
+            sys.exit('第 %d 处路径非法：%s' % (i, relp))
+        if not relp.startswith(roots):
+            sys.exit('第 %d 处不在可改范围（%s）：%s' % (i, '／'.join(roots), relp))
+        if any(relp == f or relp.startswith(f) for f in PATCH_FORBIDDEN):
+            sys.exit('第 %d 处命中禁区：%s' % (i, relp))
+        if not (ROOT / relp).is_file():
+            sys.exit('第 %d 处文件不存在：%s' % (i, relp))
+        if old == new:
+            sys.exit('第 %d 处 old 与 new 相同' % i)
+        out.append({'file': relp, 'old': old, 'new': new})
+    return out
+
+
+def locate(ch):
+    """在文件里定位 old，容忍 CRLF／LF 差异；必须恰好命中 1 次。"""
+    text = read_text(ROOT / ch['file'])
+    cands = [ch['old']]
+    if '\r\n' in text and '\r\n' not in ch['old']:
+        cands.append(ch['old'].replace('\n', '\r\n'))
+    if '\r\n' not in text and '\r\n' in ch['old']:
+        cands.append(ch['old'].replace('\r\n', '\n'))
+    hits = [(c, text.count(c)) for c in cands]
+    if sum(n for _, n in hits) != 1:
+        sys.exit('%s 的 old 匹配 %d 次（须恰好 1 次）'
+                 % (ch['file'], sum(n for _, n in hits)))
+    for c, n in hits:
+        if n:
+            return text, c
+    return text, ch['old']
+
+
+def apply_changes(changes):
+    for ch in changes:
+        text, old = locate(ch)
+        new = ch['new']
+        if '\r\n' in old and '\r\n' not in new:
+            new = new.replace('\n', '\r\n')
+        atomic_write(str(ROOT / ch['file']), text.replace(old, new, 1))
+        print('  改 %s（%d → %d 字符）' % (ch['file'], len(old), len(new)))
+
+
+def run_cmd(args, label):
+    p = subprocess.run(args, cwd=str(ROOT), capture_output=True, text=True,
+                       encoding='utf-8', errors='replace')
+    out = (p.stdout or '') + (('\n' + p.stderr) if p.stderr else '')
+    print('== %s rc=%d ==' % (label, p.returncode))
+    print(out.strip()[:1500])
+    return p.returncode, out
+
+
+def _slug(text, limit=24):
+    s = re.sub(r'[^0-9A-Za-z一-鿿]+', '-', text or '').strip('-')
+    return s[:limit] or 'rule'
+
+
+def start_batch(rule, note, changes):
+    """建批次目录并备份原文件；同一文件只备份一次。"""
+    stamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+    bdir = BATCH_BASE / ('evolve_batch_%s_%s' % (stamp, _slug(rule, 12)))
+    n = 1
+    while bdir.exists():
+        n += 1
+        bdir = BATCH_BASE / ('evolve_batch_%s_%s_%d' % (stamp, _slug(rule, 12), n))
+    backup_dir = bdir / 'backup'
+    backup_dir.mkdir(parents=True)
+    files, seen = {}, set()
+    for ch in changes:
+        relp = ch['file']
+        if relp in seen:
+            continue
+        seen.add(relp)
+        src = ROOT / relp
+        dst = backup_dir / ('%02d_%s' % (len(files) + 1, Path(relp).name))
+        shutil.copy2(src, dst)
+        data = src.read_bytes()
+        files[relp] = {
+            'backup': rel(dst), 'sha256': hashlib.sha256(data).hexdigest(),
+            'bytes': len(data),
+        }
+    st = {
+        'tool': 'evolve.py', 'rule': rule, 'note': note, 'at': now_iso(),
+        'files': files,
+        'changes': [{'file': c['file'], 'old_chars': len(c['old']),
+                     'new_chars': len(c['new'])} for c in changes],
+        'status': 'started',
+    }
+    atomic_write(str(bdir / 'batch.json'),
+                 json.dumps(st, ensure_ascii=False, indent=2) + '\n')
+    return bdir
+
+
+def rollback(bdir):
+    st = json.loads((bdir / 'batch.json').read_text(encoding='utf-8'))
+    for relp, info in (st.get('files') or {}).items():
+        src, dst = ROOT / info['backup'], ROOT / relp
+        if src.exists():
+            shutil.copy2(src, dst)
+            print('  已回滚 %s' % relp)
+    st['status'] = 'rolled_back'
+    st['rolled_back_at'] = now_iso()
+    atomic_write(str(bdir / 'batch.json'),
+                 json.dumps(st, ensure_ascii=False, indent=2) + '\n')
+
+
+def write_receipt(rule, note, changes, bdir, logs, ok):
+    p = ROOT / 'reports' / ('evolve_apply_%s_%s.md'
+                            % (_slug(rule), datetime.now().strftime('%Y%m%d_%H%M')))
+    lines = ['# 体系自进化应用（%s）' % rule, '',
+             '- 时间：%s' % now_iso(),
+             '- 批次：`%s`' % rel(bdir),
+             '- 结果：%s' % ('PASS' if ok else 'FAIL，已回滚'),
+             '- 说明：%s' % (note or '—'),
+             '', '## 改动']
+    for ch in changes:
+        lines.append('- `%s`：%d 字符 → %d 字符'
+                     % (ch['file'], len(ch['old']), len(ch['new'])))
+    lines += ['', '## 回归日志']
+    for name, rc, out in logs:
+        lines += ['### %s（rc=%d）' % (name, rc), '```', out.strip()[:3000], '```', '']
+    lines += ['## 未做', '', '- 未跑破坏席，未 seal；这两步留给人。', '']
+    p.parent.mkdir(parents=True, exist_ok=True)
+    atomic_write(str(p), '\n'.join(lines))
+    return p
+
+
+def regression_commands():
+    """跑本包自带事件检查；项目若另有 guard／lint／进度检查则一并跑，缺省标未启用。"""
+    cmds = [([sys.executable, str(Path(__file__).resolve()), 'check'], 'evolve check')]
+    optional = (
+        ('scripts/guard.py', ['check'], 'guard check'),
+        ('scripts/skill_lint.py', [], 'skill_lint'),
+        ('scripts/progress_append.py', ['check'], 'progress check'),
+    )
+    for relp, args, label in optional:
+        if (ROOT / relp).is_file():
+            cmds.append(([sys.executable, relp] + args, label))
+        else:
+            print('== %s 未启用（缺少 %s）==' % (label, relp))
+    return cmds
+
+
+def cmd_apply(a):
+    """执行已决定的补丁：建批次 → 改文件 → 回归 → 记账；不 attack、不 seal。"""
+    evs = read_events()
+    cand = [e for e in evs
+            if e.get('rule') == a.rule and e.get('status', 'open') in ('open', 'accepted')]
+    if len(cand) < a.min and not a.any:
+        sys.exit('候选 %s 只有 %d 次，未达阈值 %d；确要执行加 --any'
+                 % (a.rule, len(cand), a.min))
+    data = load_patch(a.patch)
+    changes = validate_changes(data)
+    for ch in changes:
+        locate(ch)
+    note = (a.note or data.get('note') or '').strip()
+
+    if a.dry_run:
+        print('候选：%s（%d 次，事件 %s）'
+              % (a.rule, len(cand), '、'.join(e['id'] for e in cand) or '—'))
+        print('将建批次并备份：%s' % '、'.join(sorted({c['file'] for c in changes})))
+        for ch in changes:
+            print('  %s：%d → %d 字符' % (ch['file'], len(ch['old']), len(ch['new'])))
+        print('回归：evolve check；guard／skill_lint／progress check 若存在则跑')
+        print('未写文件、未建批次（--dry-run）')
+        return 0
+
+    bdir = start_batch(a.rule, note, changes)
+    logs = [('batch start', 0, '批次目录：%s' % rel(bdir))]
+    try:
+        apply_changes(changes)
+        for argv, label in regression_commands():
+            rc, out = run_cmd(argv, label)
+            logs.append((label, rc, out))
+            if rc != 0:
+                raise RuntimeError(label + ' 未过')
+
+        ids = {e['id'] for e in cand}
+        for e in evs:
+            if e.get('id') in ids:
+                e['status'] = 'absorbed'
+                e['resolved_at'] = now_iso()
+                e['resolution'] = 'apply：' + bdir.name
+        rewrite_events(evs)
+
+        st = json.loads((bdir / 'batch.json').read_text(encoding='utf-8'))
+        st['status'] = 'applied'
+        st['applied_at'] = now_iso()
+        atomic_write(str(bdir / 'batch.json'),
+                     json.dumps(st, ensure_ascii=False, indent=2) + '\n')
+
+        p = write_receipt(a.rule, note, changes, bdir, logs, True)
+        print('完成。回执：%s' % rel(p))
+        print('待你决定：破坏席 → seal；progress／正文不动，由主控另行记账。')
+        return 0
+    except Exception as e:
+        print('失败：%s' % e)
+        rollback(bdir)
+        write_receipt(a.rule, note, changes, bdir, logs, False)
+        return 1
+
+
 def cmd_round(a):
     rc = cmd_ingest(argparse.Namespace(batch='', all=True, include_selftest=False))
     if rc:
@@ -482,7 +760,8 @@ def cmd_round(a):
 
 
 def main():
-    ap = argparse.ArgumentParser(description='体系自进化：事件流与候选清单（只增不改）')
+    ap = argparse.ArgumentParser(
+        description='体系自进化：事件流、候选清单与决策后执行（不替代 §15）')
     sub = ap.add_subparsers(dest='cmd')
 
     p = sub.add_parser('add', help='记一条事件')
@@ -508,6 +787,22 @@ def main():
 
     p = sub.add_parser('check', help='校验事件文件')
     p.set_defaults(func=cmd_check)
+
+    p = sub.add_parser('resolve', help='标记事件状态（absorbed／wontfix）')
+    p.add_argument('--id', dest='ids', action='append', required=True)
+    p.add_argument('--as', dest='as_status', required=True,
+                   choices=('absorbed', 'wontfix', 'open'))
+    p.add_argument('--note', default='')
+    p.set_defaults(func=cmd_resolve)
+
+    p = sub.add_parser('apply', help='执行已决定的补丁并跑回归（不 attack／不 seal）')
+    p.add_argument('--rule', required=True)
+    p.add_argument('--patch', required=True)
+    p.add_argument('--note', default='')
+    p.add_argument('--min', type=int, default=2)
+    p.add_argument('--any', action='store_true')
+    p.add_argument('--dry-run', action='store_true')
+    p.set_defaults(func=cmd_apply)
 
     p = sub.add_parser('round', help='ingest --all + report')
     p.add_argument('--min', type=int, default=2)

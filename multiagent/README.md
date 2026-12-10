@@ -3,7 +3,7 @@
 > 版本 1.3（2026-12-10）。把源项目跑了多轮的「多智能体写作体系」整理成通用版：
 > 一个主控兼法官 + 四席分工（冷读／审稿／对账／执笔），席位之间靠文件传参，工具即权限。
 > 1.3 同步：新增按需中文表述席 `prose-auditor`（不入五席，只诊断不落字）与可选的
-> 体系自进化事件流 `scripts/evolve.py`（只给 §15 供料，不改条文）。
+> 体系自进化事件流 `scripts/evolve.py`（只给 §15 供料，不替人判断；`apply` 仅执行已定补丁）。
 > 1.2 已同步：按需投稿合规席与目标期刊规范卡机制；审稿席补两类重灾区主张、
 > 期刊体裁与三问快答；对账席门面项改为按规范卡实测；执笔席格式类复测。
 > 1.1 已同步：轮次闸门 v2（机器头＋内容判据）、会话卫生与主控串味判据、按需红队（可选）。
@@ -42,7 +42,7 @@ multiagent/
 │   └── evolve_events.md          ← 自进化事件流：字段、命令、边界
 └── scripts/
     ├── mas_gate.py               ← 轮次闸门 v2（只读；按机器头与内容判）
-    └── evolve.py                 ← 自进化：事件流与候选清单（只增不改）
+    └── evolve.py                 ← 自进化：事件流、候选清单与决策后执行
 ```
 
 ## 2. 安装
@@ -73,7 +73,7 @@ bash install.sh ~/my_survey --multi-agent
 <项目>/docs/task_cards/prose_humanizer.md
 <项目>/docs/task_cards/evolve_events.md
 <项目>/docs/journal_spec.md          ← 期刊规范卡（安装时为模板，需按目标期刊填写）
-<项目>/docs/evolve/events.jsonl      ← 自进化事件流（安装时空文件，只追加）
+<项目>/docs/evolve/events.jsonl      ← 自进化事件流（安装时空文件；事件只增不删）
 <项目>/scripts/mas_gate.py
 <项目>/scripts/evolve.py
 <项目>/CLAUDE.multiagent.snippet.md
@@ -224,7 +224,7 @@ python scripts/evolve.py check
 python scripts/evolve.py round
 ```
 
-事件落 `docs/evolve/events.jsonl`，候选清单落 `reports/evolve_candidates_<日期>.md`。阈值 2（同一坑第二次出现）只表示「该看」；落条仍走 §15 四分类与整体回顾，单批超过 5 条先交用户裁决。它不是席位，不改条文、不碰正文；详见 `docs/task_cards/evolve_events.md`。没有演进机制的项目跳过即可。
+事件落 `docs/evolve/events.jsonl`，候选清单落 `reports/evolve_candidates_<日期>.md`。阈值 2（同一坑第二次出现）只表示「该看」；落条仍走 §15 四分类与整体回顾，单批超过 5 条先交用户裁决。它不是席位，不替人判断、不碰正文；人决定后可用 `resolve` 关账，或用 `apply --patch` 执行已定补丁（只改 `.claude/skills/`、`scripts/`、`docs/task_cards/`，失败自动回滚，不 attack、不 seal）。详见 `docs/task_cards/evolve_events.md`。没有演进机制的项目跳过即可。
 
 ## 6. 常见问题
 
@@ -256,7 +256,7 @@ CLAUDE.md 注入没关，或项目记忆开着，或你主动把台账／纲要�
 冷读记「我在哪绊住」，不做诊断；审稿判「外部证据撑不撑得住」；表述席判「段与段、句与句之间的论证接不接得上、中文读不读得下去」，并给出 PA1–PA9 硬判据与三张表。它只诊断、不落字，也不判引文真伪。
 
 **evolve.py 会不会自动改我的规则？**
-不会。它只写 `docs/evolve/events.jsonl` 与候选报告；`report` 输出的是「该看」清单，落条仍由人走 §15。自测批次默认不入流，`accepted` 也不等于已修复。
+默认不会。它只写 `docs/evolve/events.jsonl` 与候选报告；`report` 输出的是「该看」清单，落条仍由人走 §15。只有你显式调用 `apply --patch` 时才改文件，且只限 `.claude/skills/`、`scripts/`、`docs/task_cards/` 下的已定补丁：每处必须唯一匹配，失败自动回滚，不跑破坏席、不 seal。自测批次默认不入流，`accepted` 也不等于已修复。
 
 ## 7. 与源项目的差异
 

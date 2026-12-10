@@ -13,7 +13,7 @@
 >
 > **按需席（不入五席）**：`prose-auditor` 中文表述席，成品提示词见 §五附；只诊断、不落字、不裁决。法条见 `mas_rulecards.md` §3.8，配套参考 `prose_humanizer.md`。
 >
-> **自进化事件流（可选，不是席位）**：`scripts/evolve.py` + `docs/evolve/events.jsonl`，把返工、驳回、闸门失败记成结构化事件，供 `survey-ops` §15 聚合。用法见 `evolve_events.md`。
+> **自进化事件流（可选，不是席位）**：`scripts/evolve.py` + `docs/evolve/events.jsonl`，把返工、驳回、闸门失败记成结构化事件，供 `survey-ops` §15 聚合；人决定后用 `resolve` 关账或 `apply` 执行已定补丁（不 attack、不 seal）。用法见 `evolve_events.md`。
 
 ## 为什么要有这一份
 

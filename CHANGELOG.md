@@ -2,6 +2,16 @@
 
 本项目的所有重要变更记录在此。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号按时间倒序排列。
 
+## [1.4.1] - 2026-12-10
+
+### 新增 / 变更
+
+- **自进化事件流补齐决策后执行**：`scripts/evolve.py` 新增 `resolve`（把事件标成 `absorbed`／`wontfix`，解决「只进不出」）与 `apply`（执行人已决定的补丁）。`apply` 只改 `.claude/skills/`、`scripts/`、`docs/task_cards/`；正文、`state.json`、`progress.md`、`claims.md`、`concepts.md`、冻结账与 `bib/` 一律拒收。每处 `old` 必须恰好命中 1 次；开批前备份到 `reports/_raw/evolve_batch_*`，任一步失败自动回滚；成功后写 `reports/evolve_apply_*.md` 回执并把命中事件标为 `absorbed`。**不 attack、不 seal**，补丁仍由人写、由人调用。
+- **回归与阈值**：`apply` 默认跑 `evolve.py check`；项目若另有 `scripts/guard.py`、`scripts/skill_lint.py`、`scripts/progress_append.py` 则一并跑，缺少的明确标「未启用」。候选未达阈值（默认 2）拒绝执行，确要执行须显式 `--any`；`--dry-run` 只做定位与计划。
+- **文档同步**：`evolve_events.md` 更新为七个命令，补 `resolve`／`apply` 的补丁格式、可改范围、备份回滚与人工闸；多智能体流程卡、规则卡、README 与 CLAUDE 片段同步措辞。
+
+安装方式与默认流程不变；`apply` 是显式调用的可选能力。
+
 ## [1.4.0] - 2026-12-10
 
 ### 新增 / 变更
@@ -80,6 +90,7 @@
 
 详见 [README §4.8](README.md#48-邮箱-alert--imap-授权码可选)。
 
+[1.4.1]: https://github.com/hsm-lnx/survey-writing-skill/releases/tag/v1.4.1
 [1.4.0]: https://github.com/hsm-lnx/survey-writing-skill/releases/tag/v1.4.0
 [1.3.0]: https://github.com/hsm-lnx/survey-writing-skill/releases/tag/v1.3.0
 [1.2.0]: https://github.com/hsm-lnx/survey-writing-skill/releases/tag/v1.2.0

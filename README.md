@@ -1,6 +1,6 @@
 # survey-writing / survey-ops：中文综述写作助手
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/downloads/) [![version 1.4.0](https://img.shields.io/badge/version-1.4.0-green.svg)](CHANGELOG.md) [![stars](https://img.shields.io/github/stars/hsm-lnx/survey-writing-skill?style=social)](https://github.com/hsm-lnx/survey-writing-skill/stargazers)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/downloads/) [![version 1.4.1](https://img.shields.io/badge/version-1.4.1-green.svg)](CHANGELOG.md) [![stars](https://img.shields.io/github/stars/hsm-lnx/survey-writing-skill?style=social)](https://github.com/hsm-lnx/survey-writing-skill/stargazers)
 
 > **一套给中文综述写作用的 Claude Code skill。** 你给它一个模糊的题目，它按固定流程把这件事做完：**收敛范围 → 建核验文献库 → 搭章节骨架 → 逐段写 → 逐条核 → 交付可查的稿子。** 装好后直接用中文说要做什么，不用记脚本、不用背命令。
 
@@ -20,7 +20,7 @@
 <details>
 <summary>📋 版本更新日志（展开查看）</summary>
 
-> **版本 1.4.0（2026-12-10）**：同步源项目 2026-12-03／12-09 的体系侧补丁。多智能体模式升到 v1.3：新增**按需中文表述席** `prose-auditor`（不入五席，只诊断不落字；措辞批必跑，结构落文后与投稿前加跑；附 PA1–PA9 硬判据与中文表述体检参考），并新增可选的**体系自进化事件流** `scripts/evolve.py`——把返工、驳回、闸门失败记成结构化事件，按「同一坑第二次出现」出候选清单，供 `survey-ops` §15 聚合；只产候选，不改条文，不自动应用。安装时新增 `docs/evolve/events.jsonl`。只增加可选能力，默认流程与安装方式不变。
+> **版本 1.4.1（2026-12-10）**：同步源项目 2026-12-10 的体系侧补丁。自进化事件流补齐**决策后执行**：新增 `resolve`（把事件标成 absorbed／wontfix）与 `apply`（执行人已决定的补丁）——`apply` 只改 `.claude/skills/`、`scripts/`、`docs/task_cards/`，正文与三本账拒收，每处 `old` 须唯一匹配，失败自动从批次备份回滚，且不 attack、不 seal。v1.4.0 已含**按需中文表述席** `prose-auditor`（不入五席，只诊断不落字；措辞批必跑，结构落文后与投稿前加跑；附 PA1–PA9 硬判据与中文表述体检参考）与事件流 `add`／`ingest`／`report`／`check`／`round`。只增加可选能力，默认流程与安装方式不变。
 >
 > **版本 1.3.0（2026-12-02）**：同步源项目 2026-11-25 的期刊化补丁。多智能体模式升到 v1.2：新增**按需投稿合规席**与**目标期刊规范卡**机制（不入五席，投稿前终检／结构大改后启用）；审稿席补上检索型否定主张与案例集外推主张两类重灾区，并增加期刊体裁、投稿三问与五档推荐意见；对账席第六项改为按规范卡逐条实测；执笔席对格式类改动做复测。安装时新增 `docs/journal_spec.md` 模板。只增加可选能力，默认流程与安装方式不变。
 >
@@ -615,7 +615,7 @@ bash install.sh ~/my_survey --multi-agent
 
 **跑一轮**：主对话说「按多智能体模式开始工作」，即按流程卡的六步跑；产物落 `reports/_raw/mas/r<N>_<日期>/`。措辞批加派表述席出 `prose.md`。v2 轮次的三件产出第一行各带一条 `<!-- mas {"format_version":2,...} -->` 机器头，`python scripts/mas_gate.py` 全 PASS 才收工；旧轮次无机器头时按 legacy 判据跑。投稿前改走「投稿模式三句」，按需调用合规席。会话卫生、主控串味判据、按需红队与自进化事件流（均可选）见多智能体 README。
 
-**自进化事件流（可选）**：项目若已在跑「演进 skill」或 `survey-ops` §15，用 `python scripts/evolve.py add …` 记返工／驳回／闸门失败，`round` 出候选清单。阈值 2 只表示「该看」，落条仍走 §15 四分类；不自动改条文、不碰正文。详见 `docs/task_cards/evolve_events.md`。
+**自进化事件流（可选）**：项目若已在跑「演进 skill」或 `survey-ops` §15，用 `python scripts/evolve.py add …` 记返工／驳回／闸门失败，`round` 出候选清单。阈值 2 只表示「该看」，落条仍走 §15 四分类。处理完用 `resolve` 关账；人写好补丁后可用 `apply --patch` 执行（只改体系件、唯一匹配、失败自动回滚，不 attack、不 seal）。详见 `docs/task_cards/evolve_events.md`。
 
 零基础配置教程、各席成品提示词、常见故障处置见 [`multiagent/README.md`](multiagent/README.md)；规则卡与自检在 `multiagent/task_cards/`。
 
@@ -705,7 +705,7 @@ bash install.sh ~/my_survey --multi-agent
 | 调整章节结构 | 「把第 4 章并进第 3 章」 | 写作卷 §9：冲击扫描 → 返工清单 |
 | 多智能体跑一轮 | 「按多智能体模式开始工作」 | 法官按流程卡 §2.4 派冷读／对账／审稿，出裁决表，再由执笔落文 |
 | 让 skill 自己变强 | 「演进 skill」 | 两卷各自的演进通道：病例 → 新条文 |
-| 给演进积累事故证据 | 「把这轮的返工和闸门失败记下来」 | `scripts/evolve.py add`／`round` → `docs/evolve/events.jsonl` → 候选清单 → §15 |
+| 给演进积累事故证据 | 「把这轮的返工和闸门失败记下来」 | `scripts/evolve.py add`／`round` → `docs/evolve/events.jsonl` → 候选清单 → §15 → `resolve`／`apply` |
 
 ### 唯一必须按固定顺序走的混合任务
 
@@ -813,7 +813,7 @@ multiagent/                              多智能体协作模式（可选，项
 │   └── evolve_events.md                 自进化事件流：字段、命令、边界
 └── scripts/
     ├── mas_gate.py                      轮次闸门 v2（只读；机器头＋内容判据，旧轮次按 legacy）
-    └── evolve.py                        自进化：事件流与候选清单（只增不改）
+    └── evolve.py                        自进化：事件流、候选清单与决策后执行
 skills/
 ├── survey-writing/                      写作卷（学术判断）
 │   ├── SKILL.md                         §0–§6、§9、§11–§14

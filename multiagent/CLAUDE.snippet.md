@@ -21,4 +21,4 @@
 
 措辞批、结构落文后与投稿前，可按需启用中文表述席 `prose-auditor`（不入五席，只诊断不落字），提示词见 `docs/task_cards/mas_agent_prompts.md` §五附。
 
-项目若在跑演进机制，可用 `scripts/evolve.py` 把返工／驳回／闸门失败记成事件流（`docs/evolve/events.jsonl`）；它只产候选，不改条文，用法见 `docs/task_cards/evolve_events.md`。
+项目若在跑演进机制，可用 `scripts/evolve.py` 把返工／驳回／闸门失败记成事件流（`docs/evolve/events.jsonl`）；它不替人判断。人决定后可用 `resolve` 关账，或用 `apply --patch` 执行已定补丁（只改体系件，失败自动回滚，不 attack、不 seal）。用法见 `docs/task_cards/evolve_events.md`。

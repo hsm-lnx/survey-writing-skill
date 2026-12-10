@@ -1,6 +1,6 @@
 # GitHub 曝光设置清单
 
-这份清单把「本地能做的」和「GitHub 仓库侧的设置」分开。**2026-12-02 核对：第二至五节均已完成**——Description／Website／Topics 已设置，v1.3.0 Release 已发布，Discussions 已开启，Pages 已上线。**2026-12-10 更新至 v1.4.0**：新增中文表述席与自进化事件流，Release 文案见 [`RELEASE-v1.4.0.md`](RELEASE-v1.4.0.md)。以下保留操作记录，便于下次版本更新时复用。
+这份清单把「本地能做的」和「GitHub 仓库侧的设置」分开。**2026-12-02 核对：第二至五节均已完成**——Description／Website／Topics 已设置，v1.3.0 Release 已发布，Discussions 已开启，Pages 已上线。**2026-12-10 更新至 v1.4.1**：自进化事件流补齐 `resolve`／`apply`，Release 文案见 [`RELEASE-v1.4.1.md`](RELEASE-v1.4.1.md)。以下保留操作记录，便于下次版本更新时复用。
 
 ## 一、本地已完成
 
@@ -14,6 +14,7 @@
 | 更新日志 | `CHANGELOG.md` | Release 的素材来源 |
 | v1.3.0 Release 文案 | `docs/RELEASE-v1.3.0.md` | 可直接粘贴到 Release 编辑框 |
 | v1.4.0 Release 文案 | `docs/RELEASE-v1.4.0.md` | 可直接粘贴到 Release 编辑框 |
+| v1.4.1 Release 文案 | `docs/RELEASE-v1.4.1.md` | 可直接粘贴到 Release 编辑框 |
 | 完整实录 | `docs/CASE-STUDY.md` | 可发布到知乎/公众号/掘金的长文（发布前替换 📷 截图） |
 | 落地页 | `docs/index.html` | GitHub Pages 首页，用于填 Website 一栏 |
 
@@ -32,18 +33,18 @@
 
 ---
 
-## 三、已完成 2：发布 v1.4.0 Release（2026-12-10）
+## 三、已完成 2：发布 v1.4.1 Release（2026-12-10）
 
-已发布：<https://github.com/hsm-lnx/survey-writing-skill/releases/tag/v1.4.0>（Latest，tag `v1.4.0`，Target `main`）。
+已发布：<https://github.com/hsm-lnx/survey-writing-skill/releases/tag/v1.4.1>（Latest，tag `v1.4.1`，Target `main`）。
 
 操作记录（下次复用）：
 
-1. 打 tag 并推送：`git tag -a v1.4.0 -m "..."` → `git push origin v1.4.0`。
-2. 标题和正文取自 [`docs/RELEASE-v1.4.0.md`](RELEASE-v1.4.0.md)。
+1. 打 tag 并推送：`git tag -a v1.4.1 -m "..."` → `git push origin v1.4.1`。
+2. 标题和正文取自 [`docs/RELEASE-v1.4.1.md`](RELEASE-v1.4.1.md)。
 3. 勾选 **Set as a latest release**。
 4. 在 `CHANGELOG.md` 里补 `releases/tag/vX.Y.Z` 链接。
 
-历史版本 v1.3.0（2026-12-02）：<https://github.com/hsm-lnx/survey-writing-skill/releases/tag/v1.3.0>（操作同上，文案见 [`docs/RELEASE-v1.3.0.md`](RELEASE-v1.3.0.md)）。
+历史版本 v1.4.0（2026-12-10）：<https://github.com/hsm-lnx/survey-writing-skill/releases/tag/v1.4.0>（文案见 [`docs/RELEASE-v1.4.0.md`](RELEASE-v1.4.0.md)）；v1.3.0（2026-12-02）：<https://github.com/hsm-lnx/survey-writing-skill/releases/tag/v1.3.0>（文案见 [`docs/RELEASE-v1.3.0.md`](RELEASE-v1.3.0.md)）。
 
 > 这一步是首页 `Releases` 卡片能否持续露出的前提——每次更新都真的发一次 Release，比改 README 里的版本日志更有效。
 
