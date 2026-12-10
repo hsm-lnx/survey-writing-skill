@@ -258,7 +258,8 @@ if ($MultiAgent) {
                         (Join-Path $masRoot ".trae\rules\mas-trigger.md")
 
         $cards = @("多智能体写作体系.md", "mas_agent_prompts.md", "mas_rulecards.md",
-                   "mas_pending.md", "mas_selftest.md")
+                   "mas_pending.md", "mas_selftest.md", "prose_humanizer.md",
+                   "evolve_events.md")
         foreach ($c in $cards) {
             Install-MasFile (Join-Path $masSrc "task_cards\$c") `
                             (Join-Path $masRoot "docs\task_cards\$c")
@@ -270,14 +271,30 @@ if ($MultiAgent) {
 
         Install-MasFile (Join-Path $masSrc "scripts\mas_gate.py") `
                         (Join-Path $masRoot "scripts\mas_gate.py")
+        Install-MasFile (Join-Path $masSrc "scripts\evolve.py") `
+                        (Join-Path $masRoot "scripts\evolve.py")
+
+        # 自进化事件流：只建空文件，绝不覆盖已有事件
+        $evolveDir = Join-Path $masRoot "docs\evolve"
+        $evolveLog = Join-Path $evolveDir "events.jsonl"
+        if (-not (Test-Path $evolveDir)) {
+            New-Item -ItemType Directory -Path $evolveDir -Force | Out-Null
+        }
+        if (-not (Test-Path $evolveLog)) {
+            New-Item -ItemType File -Path $evolveLog | Out-Null
+            Write-Host "  [新建] docs\evolve\events.jsonl"
+        } else {
+            Write-Host "  [存在] docs\evolve\events.jsonl（不覆盖）"
+        }
 
         Install-MasFile (Join-Path $masSrc "CLAUDE.snippet.md") `
                         (Join-Path $masRoot "CLAUDE.multiagent.snippet.md")
 
         Write-Host "  下一步："
         Write-Host "    1) 把 CLAUDE.multiagent.snippet.md 并入项目 CLAUDE.md（只追加）"
-        Write-Host "    2) 按 multiagent\README.md §3 在 Trae 建四个常设席（投稿前可按需加合规席）"
+        Write-Host "    2) 按 multiagent\README.md §3 在 Trae 建四个常设席（投稿前加合规席，措辞批加表述席）"
         Write-Host "    3) 填 docs\journal_spec.md，再按 docs\task_cards\mas_selftest.md 验收"
+        Write-Host "    4) 可选：python scripts\evolve.py check 验证自进化事件流"
         $masInstalled = $true
         }
     }

@@ -2,6 +2,18 @@
 
 本项目的所有重要变更记录在此。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号按时间倒序排列。
 
+## [1.4.0] - 2026-12-10
+
+### 新增 / 变更
+
+- **多智能体模式 v1.3：按需中文表述席 `prose-auditor`**（可选）——不是第六席。措辞批必跑，结构落文后与投稿前加跑；只诊断、不落字、不裁决。查句间／段间论证接缝、概念一致性、论断强度失配与 AI 腔；硬判据 PA1–PA9、软判据 M1–M3，软判据单独命中最高 P2。产出 `reports/_raw/mas/r<N>_<date>/prose.md`。
+- **中文表述体检参考**：新增 `prose_humanizer.md`（句法、指代、术语、自创概念管理），随安装落为 `docs/task_cards/prose_humanizer.md`，只作对照，不作证据。
+- **体系自进化事件流**（可选）——新增 `scripts/evolve.py` 与 `docs/evolve/events.jsonl`：`add`／`ingest`／`report`／`check`／`round` 五个命令，把返工、驳回、闸门失败记成结构化事件，按「同一坑第二次出现」聚合出候选清单。只产候选，不改条文；`accepted` 不等于已修复，自测批次默认不入流。
+- **事件流使用指南**：新增 `evolve_events.md`，写明字段、命令、与 `survey-ops` §15／`survey-writing` §14 的接口，以及「单批超过 5 条先交用户裁决」等边界。
+- **席位配置与验收同步**：工具矩阵、何时调用、主控派活顺序、自检第 4.5 步与安装脚本均补上表述席与事件流；安装时创建空的 `docs/evolve/events.jsonl`，不覆盖已有事件。
+
+安装方式与默认流程不变；表述席与事件流都是按需能力，不建也不影响原有五席流程。
+
 ## [1.3.0] - 2026-12-02
 
 ### 新增 / 变更
@@ -68,6 +80,7 @@
 
 详见 [README §4.8](README.md#48-邮箱-alert--imap-授权码可选)。
 
+[1.4.0]: https://github.com/hsm-lnx/survey-writing-skill/releases/tag/v1.4.0
 [1.3.0]: https://github.com/hsm-lnx/survey-writing-skill/releases/tag/v1.3.0
 [1.2.0]: https://github.com/hsm-lnx/survey-writing-skill/releases/tag/v1.2.0
 

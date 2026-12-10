@@ -18,3 +18,7 @@
 五份文件在 `docs/task_cards/`，分工：装看 `mas_agent_prompts.md`、跑看 `多智能体写作体系.md`、查法看 `mas_rulecards.md`、结账看 `mas_pending.md`、验收看 `mas_selftest.md`。
 
 投稿前终检或结构大改后，可按需启用投稿合规席 `submission-compliance`（不入五席，只查文外包）；对账席·六与合规席的唯一事实源是 `docs/journal_spec.md`（由 `docs/task_cards/journal_spec_template.md` 复制填写）。
+
+措辞批、结构落文后与投稿前，可按需启用中文表述席 `prose-auditor`（不入五席，只诊断不落字），提示词见 `docs/task_cards/mas_agent_prompts.md` §五附。
+
+项目若在跑演进机制，可用 `scripts/evolve.py` 把返工／驳回／闸门失败记成事件流（`docs/evolve/events.jsonl`）；它只产候选，不改条文，用法见 `docs/task_cards/evolve_events.md`。

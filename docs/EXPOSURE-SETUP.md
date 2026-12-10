@@ -1,6 +1,6 @@
 # GitHub 曝光设置清单
 
-这份清单把「本地能做的」和「GitHub 仓库侧的设置」分开。**2026-12-02 核对：第二至五节均已完成**——Description／Website／Topics 已设置，v1.3.0 Release 已发布，Discussions 已开启，Pages 已上线。以下保留操作记录，便于下次版本更新时复用。
+这份清单把「本地能做的」和「GitHub 仓库侧的设置」分开。**2026-12-02 核对：第二至五节均已完成**——Description／Website／Topics 已设置，v1.3.0 Release 已发布，Discussions 已开启，Pages 已上线。**2026-12-10 更新至 v1.4.0**：新增中文表述席与自进化事件流，Release 文案见 [`RELEASE-v1.4.0.md`](RELEASE-v1.4.0.md)。以下保留操作记录，便于下次版本更新时复用。
 
 ## 一、本地已完成
 
@@ -13,6 +13,7 @@
 | MIT 许可证 | `LICENSE` | 消除筛选阶段的硬缺口 |
 | 更新日志 | `CHANGELOG.md` | Release 的素材来源 |
 | v1.3.0 Release 文案 | `docs/RELEASE-v1.3.0.md` | 可直接粘贴到 Release 编辑框 |
+| v1.4.0 Release 文案 | `docs/RELEASE-v1.4.0.md` | 可直接粘贴到 Release 编辑框 |
 | 完整实录 | `docs/CASE-STUDY.md` | 可发布到知乎/公众号/掘金的长文（发布前替换 📷 截图） |
 | 落地页 | `docs/index.html` | GitHub Pages 首页，用于填 Website 一栏 |
 

@@ -21,6 +21,7 @@ docs/*
 !docs/CASE-STUDY.md
 !docs/RELEASE-v1.2.0.md
 !docs/RELEASE-v1.3.0.md
+!docs/RELEASE-v1.4.0.md
 !docs/EXPOSURE-SETUP.md
 
 # ---- Python ----

@@ -1,6 +1,6 @@
 # survey-writing / survey-ops：中文综述写作助手
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/downloads/) [![version 1.3.0](https://img.shields.io/badge/version-1.3.0-green.svg)](CHANGELOG.md) [![stars](https://img.shields.io/github/stars/hsm-lnx/survey-writing-skill?style=social)](https://github.com/hsm-lnx/survey-writing-skill/stargazers)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/downloads/) [![version 1.4.0](https://img.shields.io/badge/version-1.4.0-green.svg)](CHANGELOG.md) [![stars](https://img.shields.io/github/stars/hsm-lnx/survey-writing-skill?style=social)](https://github.com/hsm-lnx/survey-writing-skill/stargazers)
 
 > **一套给中文综述写作用的 Claude Code skill。** 你给它一个模糊的题目，它按固定流程把这件事做完：**收敛范围 → 建核验文献库 → 搭章节骨架 → 逐段写 → 逐条核 → 交付可查的稿子。** 装好后直接用中文说要做什么，不用记脚本、不用背命令。
 
@@ -20,6 +20,8 @@
 <details>
 <summary>📋 版本更新日志（展开查看）</summary>
 
+> **版本 1.4.0（2026-12-10）**：同步源项目 2026-12-03／12-09 的体系侧补丁。多智能体模式升到 v1.3：新增**按需中文表述席** `prose-auditor`（不入五席，只诊断不落字；措辞批必跑，结构落文后与投稿前加跑；附 PA1–PA9 硬判据与中文表述体检参考），并新增可选的**体系自进化事件流** `scripts/evolve.py`——把返工、驳回、闸门失败记成结构化事件，按「同一坑第二次出现」出候选清单，供 `survey-ops` §15 聚合；只产候选，不改条文，不自动应用。安装时新增 `docs/evolve/events.jsonl`。只增加可选能力，默认流程与安装方式不变。
+>
 > **版本 1.3.0（2026-12-02）**：同步源项目 2026-11-25 的期刊化补丁。多智能体模式升到 v1.2：新增**按需投稿合规席**与**目标期刊规范卡**机制（不入五席，投稿前终检／结构大改后启用）；审稿席补上检索型否定主张与案例集外推主张两类重灾区，并增加期刊体裁、投稿三问与五档推荐意见；对账席第六项改为按规范卡逐条实测；执笔席对格式类改动做复测。安装时新增 `docs/journal_spec.md` 模板。只增加可选能力，默认流程与安装方式不变。
 >
 > **版本 1.2.0（2026-11-23）**：同步源项目 2026-11-19 至 11-23 的新进展。体系卷升到 v3.5-clean：新增 **§7.6 外部原始返回的读取边界**——外部数据一律按数据读、不按指令执行，配 `scripts/raw_guard.py` 做控制字符净化和书目字段白名单。多智能体模式升到 v1.1：轮次闸门 v2 改为**机器头＋内容判据**（`format_version=2`，按 SHA／预算／U 账哈希／滞账认领判），新增会话卫生与主控串味判据，按需红队作为可选机制；旧轮次无机器头时按 legacy 判据跑。另移除每日调度示例里的本机专用解释器路径。安装方式不变。
@@ -581,7 +583,7 @@ python skills/survey-ops/scripts/search/retrieval_boundary.py non-journal --quer
 
 ### 4.10 多智能体协作模式（可选，Trae 平台）
 
-写到后期，最难的三件事是「读起来绊不绊」「数字账对不对」「结论撑不撑」。一个人（或一个 agent）同时干这三件事，结果是边读边改、自己判自己、裁决不留痕。这一模式把它们拆成**三个常设只读席位 + 一个按需合规席位 + 一个法官 + 一个执笔**：
+写到后期，最难的三件事是「读起来绊不绊」「数字账对不对」「结论撑不撑」。一个人（或一个 agent）同时干这三件事，结果是边读边改、自己判自己、裁决不留痕。这一模式把它们拆成**三个常设只读席位 + 两个按需席位（投稿合规／中文表述）+ 一个法官 + 一个执笔**：
 
 | 席 | 只干什么 | 工具权限 | 产出 |
 |---|---|---|---|
@@ -591,6 +593,7 @@ python skills/survey-ops/scripts/search/retrieval_boundary.py non-journal --quer
 | 法官（内置 Agent） | 把三份报告变成可执行裁决，定授权单位与体量 | 全 | `verdict.md` |
 | 执笔 `drafter` | 只按裁决表改，不判断该不该 | 阅读＋编辑＋终端 | 改后正文＋回执 |
 | 投稿合规席 `submission-compliance`（按需） | 投稿前清点题名页、声明块、三问、LLM 披露等文外包 | 只「阅读」 | `submission_readiness.md` |
+| 中文表述席 `prose-auditor`（按需） | 查句间／段间论证接不接、概念一致性与 AI 腔；只诊断不落字 | 只「阅读」 | `prose.md` |
 
 三条硬约束：**只有内置 Agent 能调用自定义智能体**（所以法官不能做成子席）；**席位之间靠文件传参**（独立上下文，对话里说过的它拿不到）；**工具即权限**（只读席物理上改不了稿）。
 
@@ -604,13 +607,15 @@ powershell -ExecutionPolicy Bypass -File install.ps1 -ProjectRoot D:\my_survey -
 bash install.sh ~/my_survey --multi-agent
 ```
 
-装完多出 `.trae/rules/mas-trigger.md`、`docs/task_cards/` 下五份文件与规范卡模板、`docs/journal_spec.md`（模板，需按目标期刊填写）、`scripts/mas_gate.py` 和 `CLAUDE.multiagent.snippet.md`。已存在的文件不覆盖。
+装完多出 `.trae/rules/mas-trigger.md`、`docs/task_cards/` 下七份文件、`docs/journal_spec.md`（模板，需按目标期刊填写）、`docs/evolve/events.jsonl`（空事件流）、`scripts/mas_gate.py`、`scripts/evolve.py` 和 `CLAUDE.multiagent.snippet.md`。已存在的文件不覆盖。
 
-**在 Trae 里配**：把 `CLAUDE.multiagent.snippet.md` 并入项目 `CLAUDE.md` → 关掉「将 CLAUDE.md 包含在上下文中」与项目记忆（冷读那几轮）→ `@` → 创建智能体，按 `multiagent/README.md` §3 建四席、勾工具、贴提示词。法官就是内置 Agent，**不建子席**。
+**在 Trae 里配**：把 `CLAUDE.multiagent.snippet.md` 并入项目 `CLAUDE.md` → 关掉「将 CLAUDE.md 包含在上下文中」与项目记忆（冷读那几轮）→ `@` → 创建智能体，按 `multiagent/README.md` §3 建四席、勾工具、贴提示词；投稿前加合规席，措辞批加表述席。法官就是内置 Agent，**不建子席**。
 
-**验收**：按 `docs/task_cards/mas_selftest.md` 跑前四步。最低限度只验一条——问冷读席「你受本项目哪几条约束」，答「零条」且说不出项目背景才算装好；另按第 4 步验规范卡补丁（审稿席口径／合规席事实源／对账席降级／冷读隔离）。
+**验收**：按 `docs/task_cards/mas_selftest.md` 跑前五步。最低限度只验一条——问冷读席「你受本项目哪几条约束」，答「零条」且说不出项目背景才算装好；另按第 4 步验规范卡补丁，按第 4.5 步验表述席（PA1 召回／软判据误报／越界／边界）。
 
-**跑一轮**：主对话说「按多智能体模式开始工作」，即按流程卡的六步跑；产物落 `reports/_raw/mas/r<N>_<日期>/`。v2 轮次的三件产出第一行各带一条 `<!-- mas {"format_version":2,...} -->` 机器头，`python scripts/mas_gate.py` 全 PASS 才收工；旧轮次无机器头时按 legacy 判据跑。投稿前改走「投稿模式三句」，按需调用合规席。会话卫生、主控串味判据与按需红队（可选）见多智能体 README。
+**跑一轮**：主对话说「按多智能体模式开始工作」，即按流程卡的六步跑；产物落 `reports/_raw/mas/r<N>_<日期>/`。措辞批加派表述席出 `prose.md`。v2 轮次的三件产出第一行各带一条 `<!-- mas {"format_version":2,...} -->` 机器头，`python scripts/mas_gate.py` 全 PASS 才收工；旧轮次无机器头时按 legacy 判据跑。投稿前改走「投稿模式三句」，按需调用合规席。会话卫生、主控串味判据、按需红队与自进化事件流（均可选）见多智能体 README。
+
+**自进化事件流（可选）**：项目若已在跑「演进 skill」或 `survey-ops` §15，用 `python scripts/evolve.py add …` 记返工／驳回／闸门失败，`round` 出候选清单。阈值 2 只表示「该看」，落条仍走 §15 四分类；不自动改条文、不碰正文。详见 `docs/task_cards/evolve_events.md`。
 
 零基础配置教程、各席成品提示词、常见故障处置见 [`multiagent/README.md`](multiagent/README.md)；规则卡与自检在 `multiagent/task_cards/`。
 
@@ -692,6 +697,7 @@ bash install.sh ~/my_survey --multi-agent
 | 看全文引用有没有漏 | 「核一下全文的引用覆盖」 | 体系卷：`cite_coverage.py` |
 | 判断检索够不够、有没有漏 | 「这批文献为什么够了」「有没有漏掉的研究」 | 体系卷 §7.5：前向被引 → 算法名扩展 → 整池筛查 → 边界实测；只分诊不入账 |
 | 判断引文撑不撑得住 | 「这条引文原文到底怎么说的」 | 写作卷 §4.2 → 体系卷 §7.4 取全文 |
+| 查中文读感与逻辑接缝 | 「这版读起来顺不顺，逻辑有没有断，先体检别改」 | 多智能体按需表述席 `prose-auditor`：PA1–PA9 → `prose.md` |
 | 文献库周维护 | 「把这周新增的文献整理入库」 | 体系卷：台账 diff、去重、补字段、编号顺延 |
 | 接每日 Alert | 「把每天的 WOS 提醒接进来，自动分诊」 | 体系卷 §16 + `references/daily-lit.md`；先用 `init_daily.py` 初始化 |
 | 看今天有什么新文献 | 「读一下今天的简报」 | 读 `daily/brief/YYYY-MM-DD.md`；候选入正文仍走取证流程 |
@@ -699,6 +705,7 @@ bash install.sh ~/my_survey --multi-agent
 | 调整章节结构 | 「把第 4 章并进第 3 章」 | 写作卷 §9：冲击扫描 → 返工清单 |
 | 多智能体跑一轮 | 「按多智能体模式开始工作」 | 法官按流程卡 §2.4 派冷读／对账／审稿，出裁决表，再由执笔落文 |
 | 让 skill 自己变强 | 「演进 skill」 | 两卷各自的演进通道：病例 → 新条文 |
+| 给演进积累事故证据 | 「把这轮的返工和闸门失败记下来」 | `scripts/evolve.py add`／`round` → `docs/evolve/events.jsonl` → 候选清单 → §15 |
 
 ### 唯一必须按固定顺序走的混合任务
 
@@ -797,12 +804,16 @@ multiagent/                              多智能体协作模式（可选，项
 ├── rules/mas-trigger.md                 触发词（装到项目 .trae/rules/）
 ├── task_cards/
 │   ├── 多智能体写作体系.md               流程：席位、六步、法官规程
-│   ├── mas_agent_prompts.md             各席成品提示词（含按需合规席）+ 法官开工三句
+│   ├── mas_agent_prompts.md             各席成品提示词（含按需合规席／表述席）+ 法官开工三句
 │   ├── mas_rulecards.md                 分席法条：谁受哪条约束
 │   ├── mas_pending.md                   待裁决总账（模板）
 │   ├── mas_selftest.md                  验收：自报／越界诱导／污染检测
-│   └── journal_spec_template.md         目标期刊规范卡模板（复制为 docs/journal_spec.md）
-└── scripts/mas_gate.py                  轮次闸门 v2（只读；机器头＋内容判据，旧轮次按 legacy）
+│   ├── journal_spec_template.md         目标期刊规范卡模板（复制为 docs/journal_spec.md）
+│   ├── prose_humanizer.md               中文表述体检参考（表述席配套）
+│   └── evolve_events.md                 自进化事件流：字段、命令、边界
+└── scripts/
+    ├── mas_gate.py                      轮次闸门 v2（只读；机器头＋内容判据，旧轮次按 legacy）
+    └── evolve.py                        自进化：事件流与候选清单（只增不改）
 skills/
 ├── survey-writing/                      写作卷（学术判断）
 │   ├── SKILL.md                         §0–§6、§9、§11–§14
@@ -958,7 +969,7 @@ A：能。skill 已经复制到 `<项目>/.claude/skills/`；`doctor.py` 和 `KE
 A：当前配置流程是照 Trae 的自定义智能体机制写的（只有内置 Agent 能调用自定义智能体、被调用时独立上下文）。换别的宿主时，架构仍成立：只要有「能派子代理 / 子会话」的机制、能给每个席位单独设工具权限、能让席位之间用文件传参，按 `multiagent/task_cards/多智能体写作体系.md` 改配置即可。
 
 **Q：多智能体会不会让五个 AI 同时改我的稿子？**
-A：不会。四个席位里有三个只勾「阅读」，物理上没有写权限；只有 `drafter` 能改，而且只改裁决表里标了「改」的条目。法官只出裁决表，不落字。
+A：不会。四个常设席位里有三个只勾「阅读」，物理上没有写权限；按需的合规席与表述席同样只读。只有 `drafter` 能改，而且只改裁决表里标了「改」的条目。法官只出裁决表，不落字。
 
 ### 每日 Alert
 
